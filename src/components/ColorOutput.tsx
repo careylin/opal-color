@@ -1,5 +1,5 @@
-import { Card, Text, Flex } from '@radix-ui/themes';
-import { useMemo, useState } from 'react';
+import { Card, Stack, Text } from '@careylin/crystals';
+import { useMemo, type CSSProperties } from 'react';
 import styles from './ColorOutput.module.css';
 import { 
   formatRgbFloat, 
@@ -105,126 +105,45 @@ const ColorOutput = ({
   // Use provided LAB value or calculated one
   const displayLabValue = labValue || calculatedLabValue;
   
-  const labelClass = isDark ? styles['label-dark'] : styles['label-light'];
-  const valueClass = isDark ? styles['value-dark'] : styles['value-light'];
-  
-  // State to track if the alpha part is being hovered
-  const [isAlphaHovered, setIsAlphaHovered] = useState(false);
-  const [isHex6Hovered, setIsHex6Hovered] = useState(false);
-
-  // Handle hover for hex6 part
-  const handleHex6Hover = (isHovering: boolean) => {
-    setIsHex6Hovered(isHovering);
-  };
-
-  // Handle hover for alpha part
-  const handleAlphaHover = (isHovering: boolean) => {
-    setIsAlphaHovered(isHovering);
-  };
-
   const backgroundColor = alpha < 1 ? rgbaValue : hexValue;
   const defaultBackgroundColor = DEFAULT_COLOR;
   const hasValues = Boolean(hexValue && rgbaValue && rgbFloatValue);
-  const placeholderStyle = { opacity: hasValues ? 1 : 0.4, cursor: hasValues ? 'pointer' : 'default' };
 
   return (
-    <Card className={styles.outputCard} style={{ backgroundColor: backgroundColor || defaultBackgroundColor }}>
-      <Flex direction="column" gap="3">
-        <div className={styles.colorInfo}>
-          <Flex direction="column" gap="5" justify="between">
-            <Flex direction="column" gap="1" justify="start">
-              <Text size="2" className={labelClass}>Hex</Text>
-              <Flex direction="row" gap="2" align="center">
-                <Flex direction="row" align="center">
-                  <CopyableText 
-                    text={hexValues.hex6}
-                    className={valueClass}
-                    size="7"
-                    weight="medium"
-                    groupId="hex6-group"
-                    onGroupHover={handleHex6Hover}
-                    style={{ 
-                      ...placeholderStyle,
-                      opacity: isHex6Hovered || isAlphaHovered ? '0.7' : placeholderStyle.opacity 
-                    }}
-                    disabled={!hasValues}
-                  />
-                  {hexValues.alphaHex && hexValues.hex8 && (
-                    <CopyableText 
-                      text={hexValues.hex8}
-                      displayText={hexValues.alphaHex}
-                      className={valueClass}
-                      size="7"
-                      weight="medium"
-                      style={{ 
-                        marginLeft: '4px',
-                        opacity: isAlphaHovered ? '0.7' : placeholderStyle.opacity 
-                      }}
-                      groupId="alpha-group"
-                      onGroupHover={handleAlphaHover}
-                      disabled={!hasValues}
-                    />
-                  )}
-                </Flex>
-              </Flex>
-            </Flex>
-            <Flex direction="column" gap="1" justify="start">
-              <Text size="2" className={labelClass}>RGBA</Text>
-              <Flex direction="row" gap="2" align="center">
-                <CopyableText 
-                  text={rgbaValue || '255, 255, 255, 1'}
-                  className={valueClass}
-                  size="7"
-                  weight="medium"
-                  style={placeholderStyle}
-                  disabled={!hasValues}
-                />
-              </Flex>
-            </Flex>
-            <Flex direction="column" gap="1" justify="start">
-              <Text size="2" className={labelClass}>RGB Float</Text>
-              <Flex direction="row" gap="2" align="center">
-                <CopyableText 
-                  text={formattedRgbFloat || '1.0, 1.0, 1.0, 1.0'}
-                  className={valueClass}
-                  size="7"
-                  weight="medium"
-                  style={placeholderStyle}
-                  disabled={!hasValues}
-                />
-              </Flex>
-            </Flex>
-            <Flex direction="column" gap="1" justify="start">
-              <Text size="2" className={labelClass}>HSL</Text>
-              <Flex direction="row" gap="2" align="center">
-                <CopyableText 
-                  text={displayHslValue || 'hsl(0, 0%, 100%)'}
-                  className={valueClass}
-                  size="7"
-                  weight="medium"
-                  style={placeholderStyle}
-                  disabled={!hasValues}
-                />
-              </Flex>
-            </Flex>
-            <Flex direction="column" gap="1" justify="start">
-              <Text size="2" className={labelClass}>LAB</Text>
-              <Flex direction="row" gap="2" align="center">
-                <CopyableText 
-                  text={displayLabValue || 'lab(100% 0 0 / 1)'}
-                  className={valueClass}
-                  size="7"
-                  weight="medium"
-                  style={placeholderStyle}
-                  disabled={!hasValues}
-                />
-              </Flex>
-            </Flex>
-          </Flex>
-        </div>
-      </Flex>
+    <Card
+      className={styles.swatch}
+      style={{ '--cry-card-bgcolor': backgroundColor || defaultBackgroundColor } as CSSProperties}
+      data-ink={isDark ? 'light' : 'dark'}
+    >
+      <Stack gap={300}>
+        <Stack gap={50}>
+          <Text size={100} className={styles.label}>Hex</Text>
+          <Stack direction="row" align="center" gap={50} className={styles.hexGroup}>
+            <CopyableText text={hexValues.hex6} disabled={!hasValues} />
+            {hexValues.alphaHex && hexValues.hex8 && (
+              <CopyableText text={hexValues.hex8} displayText={hexValues.alphaHex} disabled={!hasValues} />
+            )}
+          </Stack>
+        </Stack>
+        <Stack gap={50}>
+          <Text size={100} className={styles.label}>RGBA</Text>
+          <CopyableText text={rgbaValue || '255, 255, 255, 1'} disabled={!hasValues} />
+        </Stack>
+        <Stack gap={50}>
+          <Text size={100} className={styles.label}>RGB Float</Text>
+          <CopyableText text={formattedRgbFloat || '1.0, 1.0, 1.0, 1.0'} disabled={!hasValues} />
+        </Stack>
+        <Stack gap={50}>
+          <Text size={100} className={styles.label}>HSL</Text>
+          <CopyableText text={displayHslValue || 'hsl(0, 0%, 100%)'} disabled={!hasValues} />
+        </Stack>
+        <Stack gap={50}>
+          <Text size={100} className={styles.label}>LAB</Text>
+          <CopyableText text={displayLabValue || 'lab(100% 0 0 / 1)'} disabled={!hasValues} />
+        </Stack>
+      </Stack>
     </Card>
   );
 };
 
-export default ColorOutput; 
+export default ColorOutput;

@@ -1,6 +1,5 @@
-import { useState, useEffect } from 'react';
-import { TextField, Button, Text, Card, Flex, Tabs } from '@radix-ui/themes';
-import styles from './ColorConverter.module.css';
+import { useState } from 'react';
+import { Button, Card, Heading, Stack, TabBar, TextInput } from '@careylin/crystals';
 import { formatFloatValue } from '../utils/colorUtils';
 import { DEFAULT_COLOR, DEFAULT_RGBA, DEFAULT_FLOAT, DEFAULT_HSL, DEFAULT_LAB } from '../config/colors';
 import { colord } from "colord";
@@ -9,7 +8,10 @@ interface ColorConverterProps {
   onConvert: (rgba: string, rgbFloat: string, hex: string, hsl: string, lab: string) => void;
 }
 
+type FormatKey = 'hex' | 'rgba' | 'float' | 'hsl' | 'lab';
+
 const ColorConverter = ({ onConvert }: ColorConverterProps) => {
+  const [activeFormat, setActiveFormat] = useState<FormatKey>('hex');
   const [hexValue, setHexValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [rgbFloatError, setRgbFloatError] = useState<string | null>(null);
@@ -20,11 +22,6 @@ const ColorConverter = ({ onConvert }: ColorConverterProps) => {
   const [rgbInput, setRgbInput] = useState('');
   const [hslInput, setHslInput] = useState('');
   const [labInput, setLabInput] = useState('');
-
-  // Set default color on initial load
-  useEffect(() => {
-    handleHexSubmit(new Event('submit') as any);
-  }, []);
 
   const handleReset = () => {
     setHexValue('');
@@ -447,134 +444,58 @@ const ColorConverter = ({ onConvert }: ColorConverterProps) => {
     onConvert(rgbaValue, rgbFloatValue, hexValue, hslValue, labValue);
   };
 
+  // One entry per input format. Each keeps its own text and error, so switching
+  // tabs doesn't lose what was typed.
+  const formats = [
+    { value: 'hex', label: 'Hex', input: hexValue, setInput: setHexValue, error, onSubmit: handleHexSubmit, placeholder: DEFAULT_COLOR },
+    { value: 'rgba', label: 'RGBA', input: rgbInput, setInput: setRgbInput, error: rgbError, onSubmit: handleRgbSubmit, placeholder: DEFAULT_RGBA },
+    { value: 'float', label: 'Float', input: rgbFloatInput, setInput: setRgbFloatInput, error: rgbFloatError, onSubmit: handleRgbFloatSubmit, placeholder: DEFAULT_FLOAT },
+    { value: 'hsl', label: 'HSL', input: hslInput, setInput: setHslInput, error: hslError, onSubmit: handleHslSubmit, placeholder: DEFAULT_HSL },
+    { value: 'lab', label: 'LAB', input: labInput, setInput: setLabInput, error: labError, onSubmit: handleLabSubmit, placeholder: DEFAULT_LAB },
+  ] satisfies { value: FormatKey; label: string; input: string; setInput: (v: string) => void; error: string | null; onSubmit: (e: React.FormEvent) => void; placeholder: string }[];
+
+  const active = formats.find(f => f.value === activeFormat) ?? formats[0];
+
   return (
-    <Card className={styles.container} variant="ghost">
-      <Tabs.Root defaultValue="hex">
-        <Tabs.List color="mint">
-          <Tabs.Trigger value="hex">Hex</Tabs.Trigger>
-          <Tabs.Trigger value="rgba">RGBA</Tabs.Trigger>
-          <Tabs.Trigger value="float">Float</Tabs.Trigger>
-          <Tabs.Trigger value="hsl">HSL</Tabs.Trigger>
-          <Tabs.Trigger value="lab">LAB</Tabs.Trigger>
-        </Tabs.List>
+    <Card>
+      <Stack gap={150}>
+        <Heading as="h2" size={300} family="sans">
+          Convert a color
+        </Heading>
 
-        <Tabs.Content value="hex">
-          <form onSubmit={handleHexSubmit}>
-            <Flex direction="column" gap="3" className={styles.form}>
-              <TextField.Root type="text"
-                value={hexValue}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setHexValue(e.target.value)}
-                placeholder={`${DEFAULT_COLOR}`}
-                size="3"
-              />
-              <Button type="submit" size="3" highContrast>
+        <TabBar
+          aria-label="Input format"
+          size="md"
+          items={formats.map(({ value, label }) => ({ value, label }))}
+          value={activeFormat}
+          onChange={setActiveFormat}
+        />
+
+        <form onSubmit={active.onSubmit}>
+          <Stack gap={150}>
+            <TextInput
+              key={active.value}
+              size="md"
+              aria-label={`${active.label} value`}
+              placeholder={active.placeholder}
+              value={active.input}
+              onChange={(e) => active.setInput(e.target.value)}
+              invalid={Boolean(active.error)}
+              helperText={active.error ?? undefined}
+            />
+            <Stack direction="row" gap={100}>
+              <Button type="submit" variant="primary" size="md">
                 Convert
               </Button>
-            </Flex>
-          </form>
-          
-          {error && (
-            <Text color="red" size="2" className={styles.error}>
-              {error}
-            </Text>
-          )}
-        </Tabs.Content>
-
-        <Tabs.Content value="rgba">
-          <form onSubmit={handleRgbSubmit}>
-            <Flex direction="column" gap="3" className={styles.form}>
-              <TextField.Root type="text"
-                value={rgbInput}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRgbInput(e.target.value)}
-                placeholder={DEFAULT_RGBA}
-                size="3"
-              />
-              <Button type="submit" size="3" highContrast>
-                Convert
+              <Button variant="ghost" size="md" onClick={handleReset}>
+                Reset
               </Button>
-            </Flex>
-          </form>
-          
-          {rgbError && (
-            <Text color="red" size="2" className={styles.error}>
-              {rgbError}
-            </Text>
-          )}
-        </Tabs.Content>
-
-        <Tabs.Content value="float">
-          <form onSubmit={handleRgbFloatSubmit}>
-            <Flex direction="column" gap="3" className={styles.form}>
-              <TextField.Root type="text"
-                value={rgbFloatInput}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRgbFloatInput(e.target.value)}
-                placeholder={DEFAULT_FLOAT}
-                size="3"
-              />
-              <Button type="submit" size="3" highContrast>
-                Convert
-              </Button>
-            </Flex>
-          </form>
-          
-          {rgbFloatError && (
-            <Text color="red" size="2" className={styles.error}>
-              {rgbFloatError}
-            </Text>
-          )}
-        </Tabs.Content>
-
-        <Tabs.Content value="hsl">
-          <form onSubmit={handleHslSubmit}>
-            <Flex direction="column" gap="3" className={styles.form}>
-              <TextField.Root type="text"
-                value={hslInput}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setHslInput(e.target.value)}
-                placeholder={DEFAULT_HSL}
-                size="3"
-              />
-              <Button type="submit" size="3" highContrast>
-                Convert
-              </Button>
-            </Flex>
-          </form>
-          
-          {hslError && (
-            <Text color="red" size="2" className={styles.error}>
-              {hslError}
-            </Text>
-          )}
-        </Tabs.Content>
-
-        <Tabs.Content value="lab">
-          <form onSubmit={handleLabSubmit}>
-            <Flex direction="column" gap="3" className={styles.form}>
-              <TextField.Root type="text"
-                value={labInput}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLabInput(e.target.value)}
-                placeholder={DEFAULT_LAB}
-                size="3"
-              />
-              <Button type="submit" size="3" highContrast>
-                Convert
-              </Button>
-            </Flex>
-          </form>
-          
-          {labError && (
-            <Text color="red" size="2" className={styles.error}>
-              {labError}
-            </Text>
-          )}
-        </Tabs.Content>
-      </Tabs.Root>
-      <Flex justify="start" mt="3">
-        <Button variant="ghost" size="2" onClick={handleReset}>
-          Reset
-        </Button>
-      </Flex>
+            </Stack>
+          </Stack>
+        </form>
+      </Stack>
     </Card>
   );
 };
 
-export default ColorConverter; 
+export default ColorConverter;

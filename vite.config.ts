@@ -16,8 +16,7 @@ export default defineConfig({
     }
   },
   assetsInclude: ['**/*.woff2'],
-  base: './',
-  build: {
-    outDir: 'docs'
-  }
+  // Relative asset URLs, so the build works under any Pages path. It's built by
+  // .github/workflows/deploy.yml into the default `dist`.
+  base: './'
 })

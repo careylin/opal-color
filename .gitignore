@@ -10,6 +10,9 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+# The site used to be built into docs/ and committed. It's now built and
+# published by .github/workflows/deploy.yml, so nothing is committed.
+docs
 *.local
 *.tsbuildinfo
 

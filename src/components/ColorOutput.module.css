@@ -1,29 +1,24 @@
-.outputCard {
-  --card-background-color: transparent !important;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  backdrop-filter: blur(5px);
+/* The card is filled with the converted color, which doesn't follow the theme,
+   so its ink is a literal black or white chosen from the color's lightness
+   (data-ink), not a semantic token. */
+.swatch {
+  min-height: 420px;
+  padding: var(--cry-space-400);
+  --ink: #111;
+  --ink-muted: rgb(17 17 17 / 65%);
+  color: var(--ink);
 }
 
-.colorInfo {
-  display: flex;
-  padding: 1rem;
+.swatch[data-ink='light'] {
+  --ink: #fff;
+  --ink-muted: rgb(255 255 255 / 70%);
 }
 
-.label-light {
-  color: var(--text-secondary);
-} 
-
-.label-dark {
-  color: var(--text-inverse-secondary);
-} 
-
-.value-light {
-  color: var(--text-primary);
+.label {
+  color: var(--ink-muted);
 }
 
-.value-dark {
-  color: var(--text-inverse);
+/* The hex and its alpha part are one value, so hovering either dims both. */
+.hexGroup:has(button:hover:not(:disabled)) button:not(:disabled) {
+  opacity: 0.7;
 }

@@ -1,10 +1,18 @@
-import { Heading, Theme, Text, Flex } from '@radix-ui/themes';
-import '@radix-ui/themes/styles.css';
-import ColorConverter from './components/ColorConverter';
-import ColorOutput from './components/ColorOutput';
 import { useState, useEffect } from 'react'
+import {
+  PageLayout,
+  PageLayoutContent,
+  PageLayoutHeader,
+  PageLayoutPane,
+  Stack,
+  ThemeToggle,
+  ToastProvider,
+} from '@careylin/crystals'
+import { AppToolbar } from './components/AppToolbar'
+import ColorConverter from './components/ColorConverter'
+import ColorOutput from './components/ColorOutput'
+import { DEFAULT_COLOR, DEFAULT_RGBA, DEFAULT_FLOAT, DEFAULT_HSL, DEFAULT_LAB } from './config/colors'
 import './App.css'
-import { DEFAULT_COLOR, DEFAULT_RGBA, DEFAULT_FLOAT, DEFAULT_HSL, DEFAULT_LAB } from './config/colors';
 
 function App() {
   const [rgbaValue, setRgbaValue] = useState<string | null>(null);
@@ -31,26 +39,36 @@ function App() {
   };
 
   return (
-    <Theme accentColor="gray" grayColor="sage" radius="large">
-      <Flex direction="column" gap="2">
-        <Heading as="h1" align="left" size="9" weight="medium">Opal Color</Heading>
-        <Text as="p" align="left" size="2" color="gray" weight="regular">Convert between Hex, RGB, RGB Floating Point Values, and LAB</Text>
-      </Flex>
-      <div className="layout-container">
-        <div className="input-section">
-          <ColorConverter onConvert={handleColorConvert} />
-        </div>
-        <div className="output-section">
-          <ColorOutput 
-            rgbaValue={rgbaValue} 
+    <ToastProvider>
+      <PageLayout variant="app-shell">
+        <PageLayoutHeader padded className="app-header">
+          <AppToolbar
+            title="Opal ✽"
+            description="Convert between Hex, RGBA, RGB float, HSL and LAB"
+          >
+            <ThemeToggle />
+          </AppToolbar>
+        </PageLayoutHeader>
+
+        <PageLayoutPane position="start" width="md" sticky padded>
+          {/* Vertical spacing lives on the Stack, not the pane: a sticky pane caps its
+              own height at the viewport, and padding on it would push past that. */}
+          <Stack className="app-pane-body">
+            <ColorConverter onConvert={handleColorConvert} />
+          </Stack>
+        </PageLayoutPane>
+
+        <PageLayoutContent className="app-content">
+          <ColorOutput
+            rgbaValue={rgbaValue}
             rgbFloatValue={rgbFloatValue}
             hexValue={hexValue}
             hslValue={hslValue}
             labValue={labValue}
           />
-        </div>
-      </div>
-    </Theme>
+        </PageLayoutContent>
+      </PageLayout>
+    </ToastProvider>
   )
 }
 

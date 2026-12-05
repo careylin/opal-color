@@ -1,0 +1,5 @@
+/* One rule under the toolbar, inset by the page margin rather than edge to edge. */
+.toolbar {
+  padding-bottom: var(--cry-space-200);
+  border-bottom: 1px solid var(--cry-color-bdr-base);
+}

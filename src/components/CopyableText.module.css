@@ -1,0 +1,27 @@
+/* A value that copies itself on click. It's a real button, restyled as plain
+   text in whatever color the parent sets. */
+.copy {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  /* Hug the text. Stretched across a column Stack, the button would be as wide
+     as the card, which makes the whole row clickable and centers the tooltip
+     over empty space. */
+  align-self: flex-start;
+}
+
+.copy:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.copy:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: var(--cry-radius-xs);
+}
